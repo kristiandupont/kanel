@@ -144,6 +144,27 @@ describe("renderTsFile", () => {
     ]);
   });
 
+  it("quotes an enum member name that would parse as multiple declarations", async () => {
+    const lines = await renderInContext([
+      {
+        declarationType: "enum",
+        name: "Pet",
+        exportAs: "named",
+        values: ["dog", "a\nb", "class", "é", "$x"],
+        itemMetadata: { dog: { name: "first,second" } },
+      },
+    ]);
+    expect(lines).toEqual([
+      "export enum Pet {",
+      "  'first,second' = 'dog',",
+      "  'a\\nb' = 'a\\nb',",
+      "  'class' = 'class',",
+      "  é = 'é',",
+      "  $x = '$x',",
+      "};",
+    ]);
+  });
+
   it("should support a default exported enum", async () => {
     const declarations: TsDeclaration[] = [
       {
