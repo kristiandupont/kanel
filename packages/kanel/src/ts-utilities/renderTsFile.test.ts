@@ -121,6 +121,29 @@ describe("renderTsFile", () => {
     ]);
   });
 
+  it("keeps enum labels and metadata together when a hook reorders values", async () => {
+    const lines = await renderInContext([
+      {
+        declarationType: "enum",
+        name: "Pet",
+        exportAs: "named",
+        values: ["constructor", "owner's pet", "one-of-a-kind"],
+        itemMetadata: {
+          "one-of-a-kind": { name: "OneOfAKind" },
+          "owner's pet": { name: "My pet", comment: ["Keep */ inside"] },
+        },
+      },
+    ]);
+    expect(lines).toEqual([
+      "export enum Pet {",
+      "  constructor = 'constructor',",
+      "  /** Keep *\\/ inside */",
+      "  'My pet' = 'owner\\'s pet',",
+      "  OneOfAKind = 'one-of-a-kind',",
+      "};",
+    ]);
+  });
+
   it("should support a default exported enum", async () => {
     const declarations: TsDeclaration[] = [
       {

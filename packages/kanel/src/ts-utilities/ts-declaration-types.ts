@@ -30,10 +30,17 @@ export type InterfaceDeclaration = DeclarationBase & {
   exportAs: "named" | "default";
 };
 
+export type EnumItemMetadata = {
+  name: string;
+  comment?: string[];
+};
+
 export type EnumDeclaration = DeclarationBase & {
   declarationType: "enum";
   name: string;
   values: string[];
+  /** Keyed by the original label so hooks can reorder values independently. */
+  itemMetadata?: Partial<Record<string, EnumItemMetadata>>;
   exportAs: "named" | "default";
 };
 

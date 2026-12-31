@@ -3,6 +3,7 @@ import type { TsDeclaration } from "./ts-declaration-types";
 import escapeComment from "./escapeComment";
 import escapeFieldName from "./escapeFieldName";
 import escapeIdentifier from "./escapeIdentifier";
+import escapeString from "./escapeString";
 import ImportGenerator from "./ImportGenerator";
 
 const processComments = (
@@ -103,13 +104,23 @@ const processDeclaration = (
       break;
     }
     case "enum": {
-      const { exportAs, name, values, comment } = declaration;
+      const { exportAs, name, values, comment, itemMetadata } = declaration;
       declarationLines.push(
         ...(processComments(comment, 0) || []),
         exportAs === "named"
           ? `export enum ${escapeIdentifier(name)} {`
           : `enum ${escapeIdentifier(name)} {`,
-        ...values.map((value) => `  ${escapeFieldName(value)} = '${value}',`),
+        ...values.flatMap((value) => {
+          const item =
+            itemMetadata &&
+            Object.prototype.hasOwnProperty.call(itemMetadata, value)
+              ? itemMetadata[value]
+              : undefined;
+          return [
+            ...processComments(item?.comment, 2),
+            `  ${escapeFieldName(item?.name ?? value)} = '${escapeString(value)}',`,
+          ];
+        }),
         "};",
       );
       if (exportAs === "default") {

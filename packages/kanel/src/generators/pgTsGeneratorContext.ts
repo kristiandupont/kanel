@@ -16,9 +16,13 @@ import type {
 import type { CompositeProperty, CompositeDetails } from "./composite-types";
 import type { RoutineDetails } from "./routine-types";
 import type Details from "../Details";
-import type { TypeDeclaration } from "../ts-utilities/ts-declaration-types";
+import type {
+  EnumItemMetadata,
+  TypeDeclaration,
+} from "../ts-utilities/ts-declaration-types";
 import type TypeMap from "../TypeMap";
 import type {
+  EnumDetails,
   TableColumn,
   ForeignTableColumn,
   TableDetails,
@@ -78,6 +82,11 @@ export type PgTsGeneratorContext = {
 
   /** Internal property metadata function (already merged with builtin) */
   getPropertyMetadata: InternalGetPropertyMetadata;
+
+  getEnumItemMetadata?: (
+    value: string,
+    details: EnumDetails,
+  ) => EnumItemMetadata;
 
   /** Optional internal identifier type generator (already merged with builtin) */
   generateIdentifierType?: InternalGenerateIdentifierType;
