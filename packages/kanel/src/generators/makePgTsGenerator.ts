@@ -45,6 +45,7 @@ import {
 export function makePgTsGenerator(config: PgTsGeneratorConfig = {}): Generator {
   return async (): Promise<Output> => {
     const kanelContext = useKanelContext();
+    const { getEnumItemMetadata } = config;
 
     // Build the PgTsGenerator context from user config + builtins
     const generatorContext: PgTsGeneratorContext = {
@@ -57,6 +58,10 @@ export function makePgTsGenerator(config: PgTsGeneratorConfig = {}): Generator {
       // Wrap metadata functions to call builtin first, then user function
       getMetadata: wrapGetMetadata(config.getMetadata),
       getPropertyMetadata: wrapGetPropertyMetadata(config.getPropertyMetadata),
+      getEnumItemMetadata: getEnumItemMetadata
+        ? (value, details) =>
+            getEnumItemMetadata(value, details, { name: value })
+        : undefined,
       generateIdentifierType: wrapGenerateIdentifierType(
         config.generateIdentifierType,
       ),

@@ -1,7 +1,10 @@
 import type { extractSchemas, PgType } from "extract-pg-schema";
 
 import type { CompositeProperty } from "./generators/composite-types";
-import type { TypeDeclaration } from "./ts-utilities/ts-declaration-types";
+import type {
+  EnumItemMetadata,
+  TypeDeclaration,
+} from "./ts-utilities/ts-declaration-types";
 import type Details from "./Details";
 import type { CompositeDetails } from "./generators/composite-types";
 import type { RoutineDetails } from "./generators/routine-types";
@@ -9,6 +12,7 @@ import type TypeDefinition from "./ts-utilities/TypeDefinition";
 import type Output from "./Output";
 import type TypeMap from "./TypeMap";
 import type {
+  EnumDetails,
   ForeignTableColumn,
   ForeignTableDetails,
   TableColumn,
@@ -142,6 +146,13 @@ export type GetPropertyMetadata = (
   builtinMetadata: PropertyMetadata,
 ) => PropertyMetadata;
 
+/** Customize an enum member without changing its PostgreSQL label. */
+export type GetEnumItemMetadata = (
+  value: string,
+  details: EnumDetails,
+  builtinMetadata: EnumItemMetadata,
+) => EnumItemMetadata;
+
 /**
  * GenerateIdentifierType - receives the builtin identifier type as the last parameter.
  * This allows composing custom identifier types on top of Kanel's builtin implementation.
@@ -223,6 +234,8 @@ export type PgTsGeneratorConfig = {
   /** Metadata functions (no instantiatedConfig parameter) */
   getMetadata?: GetMetadata;
   getPropertyMetadata?: GetPropertyMetadata;
+  /** Only used when typescriptConfig.enumStyle is "enum". */
+  getEnumItemMetadata?: GetEnumItemMetadata;
   generateIdentifierType?: GenerateIdentifierType;
   getRoutineMetadata?: GetRoutineMetadata;
 

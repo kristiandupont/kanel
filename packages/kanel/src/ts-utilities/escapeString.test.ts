@@ -7,6 +7,7 @@ it.each([
   [""],
   [" "],
   ["adam's test"],
+  ["path\\name\\'s test\r\n"],
   ['"'],
   ["'''"],
   ["' '"],

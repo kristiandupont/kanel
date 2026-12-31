@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, vi } from "vitest";
-import type { ConfigV4 } from "../config-types-v4";
+import type { ConfigV4, GetEnumItemMetadata } from "../config-types-v4";
 import { makePgTsGenerator } from "../generators/makePgTsGenerator";
 import processDatabase from "../processDatabase";
 import useTestKnex from "../test-helpers/useTestKnex";
@@ -92,6 +92,48 @@ describe("V4 Config", () => {
   });
 
   describe("Composable Metadata Functions", () => {
+    it("customizes enum member names and comments without changing database labels", async () => {
+      await getKnex().raw(
+        "create type v4test.pet as enum ('dog', 'cat', 'one-of-a-kind')",
+      );
+      const getEnumItemMetadata = vi.fn<GetEnumItemMetadata>(
+        (value, details, builtin) => ({
+          ...builtin,
+          name:
+            value === "one-of-a-kind"
+              ? "OneOfAKind"
+              : builtin.name.toUpperCase(),
+          comment: [`${details.schemaName}.${details.name}: ${value}`],
+        }),
+      );
+      const config: ConfigV4 = {
+        connection: getConnection(),
+        schemaNames: ["v4test"],
+        typescriptConfig: { enumStyle: "enum" },
+        generators: [makePgTsGenerator({ getEnumItemMetadata })],
+      };
+
+      await processDatabase(config);
+      expect(getResults()["v4test/Pet.ts"]).toEqual(
+        expect.arrayContaining([
+          "  /** v4test.pet: dog */",
+          "  DOG = 'dog',",
+          "  CAT = 'cat',",
+          "  OneOfAKind = 'one-of-a-kind',",
+        ]),
+      );
+
+      getEnumItemMetadata.mockClear();
+      await processDatabase({
+        ...config,
+        typescriptConfig: { enumStyle: "literal-union" },
+      });
+      expect(getEnumItemMetadata).not.toHaveBeenCalled();
+      expect(getResults()["v4test/Pet.ts"].join("\n")).toContain(
+        "| 'one-of-a-kind'",
+      );
+    });
+
     it("should allow composing getMetadata with builtin", async () => {
       const db = getKnex();
       await db.raw(`

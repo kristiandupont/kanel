@@ -10,6 +10,7 @@ import {
 } from "../ts-utilities/ts-declaration-types";
 import type { Path } from "../Output";
 import type Output from "../Output";
+import escapeString from "../ts-utilities/escapeString";
 
 type EnumStyle = "enum" | "literal-union";
 
@@ -31,7 +32,7 @@ const makeMapper =
         exportAs: exportAs ?? "default",
         typeDefinition: [
           "", // Start definition on new line
-          ...enumDetails.values.map((value) => `| '${value}'`),
+          ...enumDetails.values.map((value) => `| '${escapeString(value)}'`),
         ],
       };
       return { path, declaration };
@@ -43,6 +44,15 @@ const makeMapper =
         exportAs: exportAs ?? "default",
         values: enumDetails.values,
       };
+      const { getEnumItemMetadata } = generatorContext;
+      if (getEnumItemMetadata) {
+        declaration.itemMetadata = Object.fromEntries(
+          enumDetails.values.map((value) => [
+            value,
+            getEnumItemMetadata(value, enumDetails),
+          ]),
+        );
+      }
       return { path, declaration };
     }
   };

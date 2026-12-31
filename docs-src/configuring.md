@@ -301,6 +301,28 @@ makePgTsGenerator({
 
 See [getPropertyMetadata](./getPropertyMetadata.md) for full details.
 
+### getEnumItemMetadata
+
+With `typescriptConfig.enumStyle` set to `"enum"`, you can give each member a
+TypeScript name and an optional JSDoc comment. The callback receives the original
+PostgreSQL label, the enum details and the built-in metadata (`{ name: value }`).
+
+```javascript
+makePgTsGenerator({
+  getEnumItemMetadata: (value, details, builtinMetadata) => {
+    if (details.name !== "pet") return builtinMetadata;
+    return {
+      name: value.replace(/(^|-)([a-z])/g, (_, dash, letter) => letter.toUpperCase()),
+      comment: [`Stored as ${value}`],
+    };
+  },
+});
+```
+
+For example, the label `one-of-a-kind` produces `OneOfAKind = 'one-of-a-kind'`.
+Choose distinct names within each enum. Literal unions use the original labels
+and skip this callback.
+
 ### generateIdentifierType
 
 Customize how branded ID types are generated:
